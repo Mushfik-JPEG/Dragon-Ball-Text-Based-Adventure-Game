@@ -13,5 +13,6 @@ void capsuleCorp(Player& player);
 void sideQuest(Player& player);
 void kameHouseOpening(Player& player);
 void locationMenu(Player& player);
+bool readyForTournament(const Player& player);
 
 #endif

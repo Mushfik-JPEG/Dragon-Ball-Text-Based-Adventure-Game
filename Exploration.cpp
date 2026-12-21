@@ -73,7 +73,7 @@ void displayStatus(Player& player) {
 }
 //this is how you get stronger stats
 void training(Player& player) {
-    if (player.trainingSessions >= 3) {
+    if (player.trainingSessions >= 5) {
         cout << "\nGoku: That's enough training for today. Rest up!\n";
         return;
     }
@@ -84,13 +84,13 @@ void training(Player& player) {
     cout << "You spar against Goten.\n";
     cout << "After training, you feel stronger.\n";
 
-    player.powerLevel += 500;
+    player.powerLevel += 1000;
     player.zeni += 50;
     player.trainingSessions++;
 
-    cout << "Power Level increased by 500!\n";
+    cout << "Power Level increased by 1000!\n";
     cout << "You earned 50 Zeni!\n";
-    cout << "Training sessions used: " << player.trainingSessions << "/3\n";
+    cout << "Training sessions used: " << player.trainingSessions << "/5\n";
 
 }
 // key location
@@ -270,8 +270,8 @@ void capsuleCorp(Player& player) {
     cout << "Your Zeni: " << player.zeni << "\n";
 
     cout << "\n1. Buy Dragon Fist scroll - 200 Zeni\n";
-    cout << "2. Buy X10 Kamehameha scroll - 250 Zeni\n";
-    cout << "3. Buy Soul Punisher scroll - 300 Zeni\n";
+    cout << "2. Buy Burst Kamehameha scroll - 250 Zeni\n";
+    cout << "3. Buy Soul Punisher scroll - 400 Zeni\n";
     cout << "4. Buy Saiyan Battle Armor - 150 Zeni\n";
     cout << "5. Buy a Senzu Bean - 75 Zeni\n";
     cout << "6. Talk to Vegeta about training\n";
@@ -294,11 +294,11 @@ void capsuleCorp(Player& player) {
             technique = "Dragon Fist";
             price = 200;
         } else if (choice == 2) {
-            technique = "X10 Kamehameha";
+            technique = "Burst Kamehameha";
             price = 250;
         } else {
             technique = "Soul Punisher";
-            price = 300;
+            price = 400;
         }
 
         bool alreadyKnows = false;
@@ -420,7 +420,7 @@ void sideQuest(Player& player) {
         cout << "The shopkeeper thanks you and gives you 75 Zeni.\n";
 
         player.zeni += 75;
-        player.powerLevel += 250;
+        player.powerLevel += 500;
         player.completedSideQuest = true;
 
         cout << "Power Level increased by 250!\n";
@@ -494,10 +494,21 @@ void locationMenu(Player& player) {
                 displayStatus(player);
                 break;
             case 7:
-                cout << "\nYou leave the opening area and prepare for the next part of the saga.\n";
-                break;
+                if (!readyForTournament(player)) {
+                    cout << "\nRoshi: You're not ready yet. Train more and meet Goku.\n";
+                    choice = 0;   
+                    } 
+                    else {
+                        cout << "\nYou head to the World Tournament the next day.\n";
+                    }
+                    break;
             default:
                 cout << "\nInvalid choice. Please choose again.\n";
         }
     }
+}
+
+bool readyForTournament(const Player& player)
+{
+    return player.metGoku && player.powerLevel >= 12000;
 }

@@ -1,4 +1,4 @@
-# Dragon Ball Z: A New Warrior - Majin Buu Saga
+# Dragon Ball Z: A New Warrior
 CS103 Final Project
 By Mushfik Hoque and Uziel Cruceta Duran
 
