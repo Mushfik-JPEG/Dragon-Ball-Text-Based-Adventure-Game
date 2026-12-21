@@ -74,14 +74,14 @@ void displayStatus(Player& player) {
 //this is how you get stronger stats
 void training(Player& player) {
     if (player.trainingSessions >= 5) {
-        cout << "\nGoku: That's enough training for today. Rest up!\n";
+        cout << "\nYou've trained enough for today. Rest up!\n";
         return;
     }
 
     cout << "\nYou begin a training session.\n";
     cout << "You practice controlling your Super Saiyan energy.\n";
 
-    cout << "You spar against Goten.\n";
+    cout << "You spar against a training dummy.\n";
     cout << "After training, you feel stronger.\n";
 
     player.powerLevel += 1000;
@@ -149,13 +149,13 @@ void highSchool(Player& player) {
         if (alreadyKnows) {
             cout << "\nYou already know " << technique << ".\n";
         }
-        else if (player.powerLevel >= 11000) {
+        else if (player.powerLevel >= 12000) {
             player.techniques.push_back(technique);
             cout << "\nGohan teaches you " << technique << "!\n";
         }
         else {
             cout << "\nGohan: Keep training. You'll need more power first.\n";
-            cout << "You need a Power Level of at least 11,000.\n";
+            cout << "You need a Power Level of at least 12,000.\n";
         }
     }
     else if (choice == 4) {
@@ -242,14 +242,14 @@ _____r"⌒　Ｚ__
         if (alreadyKnows) {
             cout << "\nYou already know " << newTechnique << ".\n";
         }
-        else if (player.powerLevel >= 11000) {
+        else if (player.powerLevel >= 12000) {
             player.techniques.push_back(newTechnique);
             cout << "\nGoku trains you. You learned "
                  << newTechnique << "!\n";
         }
         else {
             cout << "\nGoku: Let's train a little more before learning that.\n";
-            cout << "You need a Power Level of at least 11,000.\n";
+            cout << "You need a Power Level of at least 12,000.\n";
         }
     }
     else if (choice == 5) {
@@ -350,6 +350,12 @@ void capsuleCorp(Player& player) {
 
         int techniqueChoice;
         cin >> techniqueChoice;
+        if (cin.fail()) {
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            cout << "Please enter a number.\n";
+            return;
+        }
 
         string technique;
         if (techniqueChoice == 1) {
@@ -373,12 +379,12 @@ void capsuleCorp(Player& player) {
             if (alreadyKnows) {
                 cout << "\nYou already know " << technique << ".\n";
             }
-            else if (player.powerLevel >= 11000) {
+            else if (player.powerLevel >= 12000) {
                 player.techniques.push_back(technique);
                 cout << "\nVegeta teaches you " << technique << "!\n";
             } else {
                 cout << "\nVegeta: You're too weak. Train more first.\n";
-                cout << "You need a Power Level of at least 11,000.\n";
+                cout << "You need a Power Level of at least 12,000.\n";
             }
         }
     }
