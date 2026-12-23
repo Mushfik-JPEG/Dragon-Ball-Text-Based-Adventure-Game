@@ -10,6 +10,9 @@ public:
     std::string race;
     std::string transformation;
     int health;
+    int maxHealth;
+    int ki;
+    int maxKi;
     int powerLevel;
     int zeni;
     int trainingSessions;
@@ -19,9 +22,14 @@ public:
     bool completedSideQuest;
     bool hasDragonRadar;
 
+    std::string storyPath;
+    bool stoppedBuuRebirth;
+    bool defeatedBuuEarly;
+
     std::vector<std::string> techniques;
     std::vector<std::string> inventory;
     std::vector<std::string> equipment;
+    std::vector<std::string> equippedMoves;
 
     Player(std::string characterName);
 };

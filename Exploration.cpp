@@ -159,7 +159,10 @@ void highSchool(Player& player) {
         }
     }
     else if (choice == 4) {
-        if (player.powerLevel >= 15000) {
+        if (player.transformation == "Super Saiyan 2") {
+            cout << "\nGohan: You've already reached Super Saiyan 2. There is nothing more to unlock.\n";
+        }
+        else if (player.powerLevel >= 15000) {
             player.transformation = "Super Saiyan 2";
             cout << "\nGohan helps you unlock Super Saiyan 2!\n";
         } else {
@@ -270,10 +273,15 @@ void capsuleCorp(Player& player) {
     cout << "Your Zeni: " << player.zeni << "\n";
 
     cout << "\n1. Buy Dragon Fist scroll - 200 Zeni\n";
-    cout << "2. Buy Burst Kamehameha scroll - 250 Zeni\n";
-    cout << "3. Buy Soul Punisher scroll - 400 Zeni\n";
+    cout << "   A gold shining dragon of pure ki that can end a fight in a single blow.\n";
+    cout << "2. Buy Full Power Kamehameha scroll - 250 Zeni\n";
+    cout << "   A full force energy wave that can obliterate enemies.\n";
+    cout << "3. Buy Stardust Breaker scroll - 400 Zeni\n";
+    cout << "   A devastating attack that shatters all evil in its path.\n";
     cout << "4. Buy Saiyan Battle Armor - 150 Zeni\n";
+    cout << "   Worn by Saiyan warriors to soak up heavy hits.\n";
     cout << "5. Buy a Senzu Bean - 75 Zeni\n";
+    cout << "   A mystical bean with immense rejuvenating properties.\n";
     cout << "6. Talk to Vegeta about training\n";
     cout << "7. Return to location menu\n";
     cout << "Choice: ";
@@ -294,10 +302,10 @@ void capsuleCorp(Player& player) {
             technique = "Dragon Fist";
             price = 200;
         } else if (choice == 2) {
-            technique = "Burst Kamehameha";
+            technique = "Full Power Kamehameha";
             price = 250;
         } else {
-            technique = "Soul Punisher";
+            technique = "Stardust Breaker";
             price = 400;
         }
 
@@ -429,7 +437,7 @@ void sideQuest(Player& player) {
         player.powerLevel += 500;
         player.completedSideQuest = true;
 
-        cout << "Power Level increased by 250!\n";
+        cout << "Power Level increased by 500!\n";
         cout << "You earned 75 Zeni!\n";
     }
     else if (choice == 2) {
