@@ -7,11 +7,11 @@ enum MoveType { PHYSICAL, KI_ATTACK, UTILITY };
 
 enum MoveEffect {
     NO_EFFECT,
-    DOUBLE_PREDICTION,   // Afterimages: two chances to guess the enemy's attack
-    GUARANTEED_DODGE,    // Instant Transmission: always dodges
-    BARRIER,             // Barrier: reduces damage when blocking
-    STUN,                // Solar Flare: enemy loses its next attack
-    EVIL_BANE            // Stardust Breaker: instantly defeats evil enemies
+    DOUBLE_PREDICTION,   
+    GUARANTEED_DODGE,    
+    BARRIER,
+    STUN,
+    EVIL_BANE
 };
 
 class Move {

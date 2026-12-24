@@ -42,26 +42,26 @@ static vector<Move> buildMoveList() {
     moves.push_back(Move("Meteor Smash", 25, 5, PHYSICAL, NO_EFFECT, "A heavy blow followed by acrushing downward strike."));
     moves.push_back(Move("Dragon Combo", 30, 10, PHYSICAL, NO_EFFECT, "A fast chain of punches and kicks."));
     moves.push_back(Move("Kick Rush", 15, 0, PHYSICAL, NO_EFFECT, "A flurry of over-arching kicks."));
-    moves.push_back(Move("Solar Flare", 0, 10, UTILITY, STUN, "A white blinding flash."));
+    moves.push_back(Move("Solar Flare", 0, 20, UTILITY, STUN, "A white blinding flash."));
 
     // taught by Gohan
-    moves.push_back(Move("Masenko", 30, 15, KI_ATTACK, NO_EFFECT, "A quick ki blast fired from the forehead."));
-    moves.push_back(Move("Special Beam Cannon", 55, 30, KI_ATTACK, NO_EFFECT, "A piercing spiral of ki."));
+    moves.push_back(Move("Masenko", 25, 15, KI_ATTACK, NO_EFFECT, "A quick ki wave fired from the forehead."));
+    moves.push_back(Move("Special Beam Cannon", 55, 35, KI_ATTACK, NO_EFFECT, "A spiraling piercing ki beam."));
 
     // taught by Goku
     moves.push_back(Move("Instant Transmission", 0, 30, UTILITY, GUARANTEED_DODGE, "Teleport away. Always dodges the next attack."));
-    moves.push_back(Move("Spirit Bomb", 90, 60, KI_ATTACK, NO_EFFECT, "A huge ball of gathered energy."));
+    moves.push_back(Move("Spirit Bomb", 90, 60, KI_ATTACK, NO_EFFECT, "A huge ball of gathered ki."));
     moves.push_back(Move("Super Kamehameha", 60, 35, KI_ATTACK, NO_EFFECT, "A Kamehameha with far more power behind it."));
 
     // taught by Vegeta
-    moves.push_back(Move("Final Flash", 70, 40, KI_ATTACK, NO_EFFECT, "A brilliant, devastating beam."));
+    moves.push_back(Move("Final Flash", 60, 35, KI_ATTACK, NO_EFFECT, "A electric golden beam of ki."));
     moves.push_back(Move("Barrier", 0, 15, UTILITY, BARRIER, "A shield of ki. Blocking takes much less damage."));
-    moves.push_back(Move("Spirit Sword", 45, 20, KI_ATTACK, NO_EFFECT, "A blade of ki."));
+    moves.push_back(Move("Big Bang Attack", 55, 35, KI_ATTACK, NO_EFFECT, "A massive ki blast."));
 
     // sold at Capsule Corp
-    moves.push_back(Move("Dragon Fist", 75, 45, PHYSICAL, NO_EFFECT, "A dragon of pure ki that bursts through the enemy."));
-    moves.push_back(Move("Full Power Kamehameha", 70, 45, KI_ATTACK, NO_EFFECT, "A full force energy wave."));
-    moves.push_back(Move("Stardust Breaker", 60, 70, KI_ATTACK, EVIL_BANE, "A forbidden technique. Evil cannot withstand it."));
+    moves.push_back(Move("Dragon Fist", 75, 40, PHYSICAL, NO_EFFECT, "A dragon of golden pure ki that bursts through the enemy."));
+    moves.push_back(Move("Full Power Kamehameha", 80, 45, KI_ATTACK, NO_EFFECT, "A Kamehameha that combines a regular and a Super Kamehameha."));
+    moves.push_back(Move("Stardust Breaker", 100, 50, KI_ATTACK, EVIL_BANE, "A prismatic ball of rainbow light."));
 
     return moves;
 }
@@ -83,7 +83,7 @@ Move getMove(const string& name) {
             return moves[i];
         }
     }
-    return Move();   // not found: a harmless "Unknown" move
+    return Move();   
 }
 
 string moveTypeName(MoveType type) {

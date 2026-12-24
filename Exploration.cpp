@@ -5,7 +5,10 @@
 #include <limits>
 #include "Exploration.h"
 #include "Player.h"
+#include "Move.h"
 using namespace std;
+
+const int MAX_EQUIPPED_MOVES = 4;
 
 //differing functions 
 void displayIntro() {
@@ -71,6 +74,160 @@ void displayStatus(Player& player) {
 
     cout << "===============================================\n";
 }
+
+static bool isEquipped(const Player& player, const string& techniqueName) {
+    for (size_t i = 0; i < player.equippedMoves.size(); i++) {
+        if (player.equippedMoves[i] == techniqueName) {
+            return true;
+        }
+    }
+    return false;
+}
+
+static bool readNumber(int& value) {
+    cin >> value;
+    if (cin.fail()) {
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << "Please enter a number.\n";
+        return false;
+    }
+    return true;
+}
+
+static void printMoveLine(const Move& move) {
+    cout << move.getName() << " [" << moveTypeName(move.getType()) << "]";
+    if (move.getType() != UTILITY) {
+        cout << " | Damage: " << move.getDamage();
+    }
+    cout << " | Ki: " << move.getKiCost() << "\n";
+}
+
+static void equipHint() {
+    cout << "Tip: Open the status menu (option 6) to equip it for battle.\n";
+}
+
+void showEquippedMoves(const Player& player) {
+    for (int i = 0; i < MAX_EQUIPPED_MOVES; i++) {
+        cout << i + 1 << ". ";
+        if (i < (int)player.equippedMoves.size()) {
+            printMoveLine(getMove(player.equippedMoves[i]));
+        } else {
+            cout << "(empty)\n";
+        }
+    }
+}
+
+static void showTechniqueDetails(const Player& player) {
+    cout << "\n============== TECHNIQUE DETAILS ==============\n";
+    cout << "(* = equipped for battle)\n\n";
+
+    for (size_t i = 0; i < player.techniques.size(); i++) {
+        if (isEquipped(player, player.techniques[i])) {
+            cout << "* ";
+        } else {
+            cout << "  ";
+        }
+        displayMove(getMove(player.techniques[i]));
+        cout << "\n";
+    }
+
+    cout << "===============================================\n";
+}
+
+void equipMovesMenu(Player& player) {
+    while (true) {
+        cout << "\n============== EQUIP MOVES ==============\n";
+        showEquippedMoves(player);
+        cout << "\nChoose a slot to change (1-" << MAX_EQUIPPED_MOVES
+             << "), or " << MAX_EQUIPPED_MOVES + 1 << " to go back.\n";
+        cout << "Slot: ";
+
+        int slot;
+        if (!readNumber(slot)) {
+            if (cin.eof()) return;
+            continue;
+        }
+        if (slot == MAX_EQUIPPED_MOVES + 1) {
+            return;
+        }
+        if (slot < 1 || slot > MAX_EQUIPPED_MOVES) {
+            cout << "Please choose a valid slot.\n";
+            continue;
+        }
+
+        // only techniques the player owns and has not already equipped
+        vector<string> available;
+        for (size_t i = 0; i < player.techniques.size(); i++) {
+            if (!isEquipped(player, player.techniques[i])) {
+                available.push_back(player.techniques[i]);
+            }
+        }
+
+        if (available.empty()) {
+            cout << "\nYou have no other techniques to equip.\n";
+            continue;
+        }
+
+        cout << "\nAvailable techniques:\n";
+        for (size_t i = 0; i < available.size(); i++) {
+            cout << i + 1 << ". ";
+            printMoveLine(getMove(available[i]));
+        }
+        cout << "0. Cancel\n";
+        cout << "Choice: ";
+
+        int pick;
+        if (!readNumber(pick)) {
+            if (cin.eof()) return;
+            continue;
+        }
+        if (pick == 0) {
+            continue;
+        }
+        if (pick < 1 || pick > (int)available.size()) {
+            cout << "Please choose a valid technique.\n";
+            continue;
+        }
+
+        string chosen = available[pick - 1];
+        size_t index = slot - 1;
+        if (index < player.equippedMoves.size()) {
+            player.equippedMoves[index] = chosen;
+        } else {
+            player.equippedMoves.push_back(chosen);
+            index = player.equippedMoves.size() - 1;
+        }
+        cout << "\nEquipped " << chosen << " in slot " << index + 1 << ".\n";
+    }
+}
+
+void viewTechniques(Player& player) {
+    while (true) {
+        cout << "\nTechniques\n";
+        cout << "1. View technique details\n";
+        cout << "2. Change equipped moves\n";
+        cout << "3. Back\n";
+        cout << "Choice: ";
+
+        int choice;
+        if (!readNumber(choice)) {
+            if (cin.eof()) return;
+            continue;
+        }
+
+        if (choice == 1) {
+            showTechniqueDetails(player);
+        } else if (choice == 2) {
+            equipMovesMenu(player);
+        } else if (choice == 3) {
+            return;
+        } else {
+            cout << "Please choose 1, 2 or 3.\n";
+        }
+    }
+}
+
 //this is how you get stronger stats
 void training(Player& player) {
     if (player.trainingSessions >= 5) {
@@ -152,6 +309,7 @@ void highSchool(Player& player) {
         else if (player.powerLevel >= 12000) {
             player.techniques.push_back(technique);
             cout << "\nGohan teaches you " << technique << "!\n";
+            equipHint();
         }
         else {
             cout << "\nGohan: Keep training. You'll need more power first.\n";
@@ -247,8 +405,8 @@ _____r"⌒　Ｚ__
         }
         else if (player.powerLevel >= 12000) {
             player.techniques.push_back(newTechnique);
-            cout << "\nGoku trains you. You learned "
-                 << newTechnique << "!\n";
+            cout << "\nGoku trains you. You learned " << newTechnique << "!\n";
+            equipHint();
         }
         else {
             cout << "\nGoku: Let's train a little more before learning that.\n";
@@ -323,6 +481,7 @@ void capsuleCorp(Player& player) {
             player.zeni -= price;
             player.techniques.push_back(technique);
             cout << "\nYou purchased the " << technique << " scroll!\n";
+            equipHint();
         }
         else {
             cout << "\nYou do not have enough Zeni.\n";
@@ -352,7 +511,7 @@ void capsuleCorp(Player& player) {
 
         cout << "1. Learn Final Flash\n";
         cout << "2. Learn Barrier\n";
-        cout << "3. Learn Spirit Sword\n";
+        cout << "3. Learn Big Bang Attack\n";
         cout << "4. Leave\n";
         cout << "Choice: ";
 
@@ -371,7 +530,7 @@ void capsuleCorp(Player& player) {
         } else if (techniqueChoice == 2) {
             technique = "Barrier";
         } else if (techniqueChoice == 3) {
-            technique = "Spirit Sword";
+            technique = "Big Bang Attack";
         } else {
             technique = "";
         }
@@ -390,6 +549,8 @@ void capsuleCorp(Player& player) {
             else if (player.powerLevel >= 12000) {
                 player.techniques.push_back(technique);
                 cout << "\nVegeta teaches you " << technique << "!\n";
+                equipHint();
+
             } else {
                 cout << "\nVegeta: You're too weak. Train more first.\n";
                 cout << "You need a Power Level of at least 12,000.\n";
@@ -461,6 +622,20 @@ void kameHouseOpening(Player& player) {
     cout << "\nRoshi: Be careful. Something strange is happening.\n";
     cout << "Your adventure is about to begin, " << player.name << ".\n";
 }
+static void tournamentMoveCheck(Player& player) {
+    cout << "\nBefore you leave, these are your equipped moves:\n";
+    showEquippedMoves(player);
+    cout << "\nChange them first?\n";
+    cout << "1. Yes\n";
+    cout << "2. No\n";
+    cout << "Choice: ";
+
+    int choice;
+    if (readNumber(choice) && choice == 1) {
+        equipMovesMenu(player);
+    }
+}
+
 // where to pick everything
 void locationMenu(Player& player) {
     int choice = 0;
@@ -506,6 +681,7 @@ void locationMenu(Player& player) {
                 break;
             case 6:
                 displayStatus(player);
+                viewTechniques(player);
                 break;
             case 7:
                 if (!readyForTournament(player)) {
@@ -513,6 +689,7 @@ void locationMenu(Player& player) {
                     choice = 0;   
                     } 
                     else {
+                        tournamentMoveCheck(player);
                         cout << "\nYou head to the World Tournament the next day.\n";
                     }
                     break;

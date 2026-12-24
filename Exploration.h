@@ -6,6 +6,9 @@
 void displayIntro();
 void createCharacter(Player& player);
 void displayStatus(Player& player);
+void viewTechniques(Player& player);
+void showEquippedMoves(const Player& player);
+void equipMovesMenu(Player& player);
 void training(Player& player);
 void highSchool(Player& player);
 void gokuHouse(Player& player);
