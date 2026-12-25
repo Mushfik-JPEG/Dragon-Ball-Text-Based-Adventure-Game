@@ -9,6 +9,7 @@
 using namespace std;
 
 const int MAX_EQUIPPED_MOVES = 4;
+const int SUPER_MOVE_SLOT = MAX_EQUIPPED_MOVES + 1;
 
 //differing functions 
 void displayIntro() {
@@ -76,6 +77,10 @@ void displayStatus(Player& player) {
 }
 
 static bool isEquipped(const Player& player, const string& techniqueName) {
+    if (player.superMove == techniqueName) {
+        return true;
+    }
+
     for (size_t i = 0; i < player.equippedMoves.size(); i++) {
         if (player.equippedMoves[i] == techniqueName) {
             return true;
@@ -100,7 +105,11 @@ static void printMoveLine(const Move& move) {
     if (move.getType() != UTILITY) {
         cout << " | Damage: " << move.getDamage();
     }
-    cout << " | Ki: " << move.getKiCost() << "\n";
+    cout << " | Ki: " << move.getKiCost();
+    if (isSuperMove(move)) {
+        cout << " (Super Move)";
+    }
+    cout << "\n";
 }
 
 static void equipHint() {
@@ -115,6 +124,14 @@ void showEquippedMoves(const Player& player) {
         } else {
             cout << "(empty)\n";
         }
+    }
+
+    cout << SUPER_MOVE_SLOT << ". Super Move (unlocks at turn 3): ";
+    if (player.superMove.empty()) {
+        cout << "(empty)\n";
+    } 
+    else {
+        printMoveLine(getMove(player.superMove));
     }
 }
 
@@ -139,8 +156,8 @@ void equipMovesMenu(Player& player) {
     while (true) {
         cout << "\n============== EQUIP MOVES ==============\n";
         showEquippedMoves(player);
-        cout << "\nChoose a slot to change (1-" << MAX_EQUIPPED_MOVES
-             << "), or " << MAX_EQUIPPED_MOVES + 1 << " to go back.\n";
+        cout << "\nChoose a slot to change (1-" << SUPER_MOVE_SLOT
+             << "), or " << SUPER_MOVE_SLOT + 1 << " to go back.\n";
         cout << "Slot: ";
 
         int slot;
@@ -148,24 +165,30 @@ void equipMovesMenu(Player& player) {
             if (cin.eof()) return;
             continue;
         }
-        if (slot == MAX_EQUIPPED_MOVES + 1) {
+        if (slot == SUPER_MOVE_SLOT + 1) {
             return;
         }
-        if (slot < 1 || slot > MAX_EQUIPPED_MOVES) {
+        if (slot < 1 || slot > SUPER_MOVE_SLOT) {
             cout << "Please choose a valid slot.\n";
             continue;
         }
 
-        // only techniques the player owns and has not already equipped
+        // only techniques the player owns, has not equipped, and that fit this slot
+        bool superSlot = (slot == SUPER_MOVE_SLOT);
         vector<string> available;
         for (size_t i = 0; i < player.techniques.size(); i++) {
-            if (!isEquipped(player, player.techniques[i])) {
+            if (!isEquipped(player, player.techniques[i]) &&
+                isSuperMove(getMove(player.techniques[i])) == superSlot) {
                 available.push_back(player.techniques[i]);
             }
         }
 
         if (available.empty()) {
-            cout << "\nYou have no other techniques to equip.\n";
+            if (superSlot) {
+                cout << "\nYou have no other Super Moves yet. Teachers and the shop can help.\n";
+            } else {
+                cout << "\nYou have no other techniques to equip.\n";
+            }
             continue;
         }
 
@@ -191,6 +214,11 @@ void equipMovesMenu(Player& player) {
         }
 
         string chosen = available[pick - 1];
+        if (superSlot) {
+            player.superMove = chosen;
+            cout << "\nEquipped " << chosen << " as your Super Move.\n";
+            continue;
+        }
         size_t index = slot - 1;
         if (index < player.equippedMoves.size()) {
             player.equippedMoves[index] = chosen;

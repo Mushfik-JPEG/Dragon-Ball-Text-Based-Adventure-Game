@@ -36,6 +36,9 @@ public:
     std::string getDescription() const;
 };
 
+const int SUPER_MOVE_KI_COST = 35;
+
+bool isSuperMove(const Move& move);
 bool moveExists(const std::string& name);
 Move getMove(const std::string& name);
 std::string moveTypeName(MoveType type);

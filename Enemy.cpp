@@ -1,0 +1,80 @@
+#include <cstdlib>
+#include "Enemy.h"
+using namespace std;
+
+Enemy::Enemy(string enemyName, int enemyHealth, int enemyAttack, bool isEvilEnemy,
+             int accuracy, int survivalRounds,
+             string physical, string ki, string heavy) {
+    name = enemyName;
+    health = enemyHealth;
+    maxHealth = enemyHealth;
+    attackPower = enemyAttack;
+    evil = isEvilEnemy;
+    hintAccuracy = accuracy;
+    roundsToSurvive = survivalRounds;
+    physicalName = physical;
+    kiName = ki;
+    heavyName = heavy;
+}
+
+string Enemy::getName() const { return name; }
+int Enemy::getHealth() const { return health; }
+int Enemy::getMaxHealth() const { return maxHealth; }
+bool Enemy::isEvil() const { return evil; }
+int Enemy::getRoundsToSurvive() const { return roundsToSurvive; }
+
+void Enemy::takeDamage(int amount) {
+    health -= amount;
+    if (health < 0) {
+        health = 0;
+    }
+}
+
+bool Enemy::isDefeated() const {
+    return health <= 0;
+}
+
+int Enemy::chooseAttack() const {
+    return rand() % 3 + 1;
+}
+
+string Enemy::getTelegraph(int actualAttack) const {
+    int shown = actualAttack;
+
+    // sometimes the enemy fakes you out and shows a different attack
+    if (rand() % 100 >= hintAccuracy) {
+        shown = (actualAttack - 1 + (rand() % 2 + 1)) % 3 + 1;
+    }
+
+    if (shown == PHYSICAL_ATTACK) return name + " clenches his fists...";
+    if (shown == KI_BLAST_ATTACK) return "Ki gathers in " + name + "'s palm...";
+    return name + " powers up for something big...";
+}
+
+string Enemy::getAttackName(int attackType) const {
+    if (attackType == PHYSICAL_ATTACK) return physicalName;
+    if (attackType == KI_BLAST_ATTACK) return kiName;
+    return heavyName;
+}
+
+int Enemy::getDamageFor(int attackType) const {
+    if (attackType == HEAVY_ATTACK) {
+        return attackPower * 3 / 2;
+    }
+    return attackPower;
+}
+
+// name, health, attack, evil, hint accuracy, rounds to survive, three attacks
+Enemy* createEnemy(const string& enemyName) {
+    if (enemyName == "Spopovich")
+        return new Enemy("Spopovich", 90, 12, true, 85, 0, "Body Slam", "Ki Shot", "Crushing Grip");
+    if (enemyName == "Yamu")
+        return new Enemy("Yamu", 80, 10, true, 85, 0, "Quick Jab", "Ki Burst", "Diving Kick");
+    if (enemyName == "Pui Pui")
+        return new Enemy("Pui Pui", 120, 14, true, 80, 0, "Rapid Punches", "Ki Barrage", "Gravity Strike");
+    if (enemyName == "Yakon")
+        return new Enemy("Yakon", 150, 16, true, 75, 0, "Claw Slash", "Tongue Lash", "Devouring Charge");
+    if (enemyName == "Dabura")
+        return new Enemy("Dabura", 260, 20, true, 70, 0, "Sword Slash", "Evil Flame", "Stone Spit");
+    return nullptr;
+}

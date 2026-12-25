@@ -66,6 +66,11 @@ static vector<Move> buildMoveList() {
     return moves;
 }
 
+
+bool isSuperMove(const Move& move) {
+    return move.getKiCost() >= SUPER_MOVE_KI_COST;
+}
+
 bool moveExists(const string& name) {
     static vector<Move> moves = buildMoveList();
     for (size_t i = 0; i < moves.size(); i++) {
@@ -98,6 +103,9 @@ void displayMove(const Move& move) {
         cout << " | Ki: " << move.getKiCost();
     } else {
         cout << " | Damage: " << move.getDamage() << " | Ki: " << move.getKiCost();
+    }
+    if (isSuperMove(move)) {
+        cout << " (Super Move)";
     }
     cout << "\n   " << move.getDescription() << "\n";
 }
