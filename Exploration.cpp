@@ -69,7 +69,11 @@ void displayStatus(Player& player) {
         cout << "None\n";
     } else {
         for (size_t i = 0; i < player.equipment.size(); i++) {
-            cout << "- " << player.equipment[i] << "\n";
+            cout << "- " << player.equipment[i];
+            if (player.equipment[i] == player.equippedItem) {
+                cout << " (equipped)";
+            }
+            cout << "\n";
         }
     }
 
@@ -230,12 +234,55 @@ void equipMovesMenu(Player& player) {
     }
 }
 
+static void equipmentMenu(Player& player) {
+    while (true) {
+        cout << "\n============== EQUIPMENT ==============\n";
+        cout << "Equipment slot: "
+             << (player.equippedItem.empty() ? "(empty)" : player.equippedItem) << "\n\n";
+        cout << "1. Equip item\n";
+        cout << "2. Remove item\n";
+        cout << "3. Back\n";
+        cout << "Choice: ";
+
+        int choice;
+        if (!readNumber(choice)) {
+            if (cin.eof()) return;
+            continue;
+        }
+
+        if (choice == 1) {
+            if (player.equipment.empty()) {
+                cout << "\nYou don't own any equipment yet. Try Capsule Corp.\n";
+                continue;
+            }
+            for (size_t i = 0; i < player.equipment.size(); i++) {
+                cout << i + 1 << ". " << player.equipment[i] << "\n";
+            }
+            cout << "0. Cancel\nChoice: ";
+
+            int pick;
+            if (readNumber(pick) && pick >= 1 && pick <= (int)player.equipment.size()) {
+                player.equippedItem = player.equipment[pick - 1];
+                cout << "\nYou equipped the " << player.equippedItem << ".\n";
+            }
+        } else if (choice == 2) {
+            player.equippedItem = "";
+            cout << "\nYour equipment slot is now empty.\n";
+        } else if (choice == 3) {
+            return;
+        } else {
+            cout << "Please choose 1, 2 or 3.\n";
+        }
+    }
+}
+
 void viewTechniques(Player& player) {
     while (true) {
-        cout << "\nTechniques\n";
+        cout << "\nStatus Menu\n";
         cout << "1. View technique details\n";
         cout << "2. Change equipped moves\n";
-        cout << "3. Back\n";
+        cout << "3. Equipment\n";
+        cout << "4. Back\n";
         cout << "Choice: ";
 
         int choice;
@@ -249,9 +296,11 @@ void viewTechniques(Player& player) {
         } else if (choice == 2) {
             equipMovesMenu(player);
         } else if (choice == 3) {
+            equipmentMenu(player);
+        } else if (choice == 4) {
             return;
         } else {
-            cout << "Please choose 1, 2 or 3.\n";
+            cout << "Please choose 1, 2, 3 or 4.\n";
         }
     }
 }
@@ -516,10 +565,18 @@ void capsuleCorp(Player& player) {
         }
     }
     else if (choice == 4) {
-        if (player.zeni >= 150) {
+        bool owned = false;
+        for (size_t i = 0; i < player.equipment.size(); i++) {
+            if (player.equipment[i] == "Saiyan Battle Armor") owned = true;
+        }
+
+        if (owned) {
+            cout << "\nYou already own Saiyan Battle Armor.\n";
+        } else if (player.zeni >= 150) {
             player.zeni -= 150;
             player.equipment.push_back("Saiyan Battle Armor");
             cout << "\nYou purchased Saiyan Battle Armor!\n";
+            equipHint();
         } else {
             cout << "\nYou do not have enough Zeni.\n";
         }

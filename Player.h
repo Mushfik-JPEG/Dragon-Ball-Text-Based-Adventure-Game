@@ -31,6 +31,7 @@ public:
     std::vector<std::string> equipment;
     std::vector<std::string> equippedMoves;
     std::string superMove;
+    std::string equippedItem;
 
     Player(std::string characterName);
 };

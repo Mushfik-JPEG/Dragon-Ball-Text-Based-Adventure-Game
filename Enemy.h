@@ -20,6 +20,9 @@ private:
     std::string physicalName;
     std::string kiName;
     std::string heavyName;
+    std::string physicalHint;
+    std::string kiHint;
+    std::string heavyHint;
 
 public:
     Enemy(std::string enemyName, int enemyHealth, int enemyAttack, bool isEvilEnemy,
@@ -31,6 +34,9 @@ public:
     int getMaxHealth() const;
     bool isEvil() const;
     int getRoundsToSurvive() const;
+
+    // bosses use this to replace the standard goon warnings
+    void setHints(std::string physical, std::string ki, std::string heavy);
 
     void takeDamage(int amount);
     bool isDefeated() const;

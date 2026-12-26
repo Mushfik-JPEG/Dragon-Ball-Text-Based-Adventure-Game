@@ -6,6 +6,7 @@ Player::Player(string characterName) {
         race = "Saiyan";
         transformation = "Super Saiyan 1";
         superMove = "";
+        equippedItem = "";
 
         health = 100;
         maxHealth = 100;

@@ -1,6 +1,7 @@
 #include <iostream>
 #include <vector>
 #include <string>
+#include <map>
 #include <cstdlib>
 #include <limits>
 #include "Battle.h"
@@ -9,8 +10,9 @@
 using namespace std;
 
 const int SUPER_UNLOCK_TURN = 3;
+const int SUPER_COOLDOWN = 3;    // turns a Super Move is locked after use
+const int MOVE_COOLDOWN = 1;     // turns a regular move is locked after use
 const int CHARGE_AMOUNT = 30;
-const int ATTACK_DAMAGE = 10;
 const int COUNTER_DAMAGE = 20;
 const int WIN_POWER_REWARD = 500;
 
@@ -22,6 +24,8 @@ struct BattleState {
     bool doubleGuess;
     bool barrier;
     bool enemyStunned;
+    map<string, int> readyTurn;    // the turn each used move is available again
+    int lastDefense;               // 1 Dodge, 2 Block, 3 Counter, 0 none
 };
 
 static int readChoice(int low, int high) {
@@ -42,11 +46,10 @@ static int readChoice(int low, int high) {
     }
 }
 
-static bool hasItem(const vector<string>& items, const string& item) {
-    for (size_t i = 0; i < items.size(); i++) {
-        if (items[i] == item) return true;
-    }
-    return false;
+// add new armor here, with the percent of damage it blocks
+static int armorReduction(const string& armor) {
+    if (armor == "Saiyan Battle Armor") return 20;
+    return 0;
 }
 
 static bool removeItem(vector<string>& items, const string& item) {
@@ -60,10 +63,10 @@ static bool removeItem(vector<string>& items, const string& item) {
 }
 
 static double formMultiplier(const string& form) {
-    if (form == "Super Saiyan") return 1.25;
-    if (form == "Super Saiyan 2") return 1.5;
-    if (form == "Ultimate") return 1.7;
-    if (form == "Super Saiyan 3") return 1.9;
+    if (form == "Super Saiyan") return 1.1;
+    if (form == "Super Saiyan 2") return 1.2;
+    if (form == "Ultimate") return 1.35;
+    if (form == "Super Saiyan 3") return 1.5;
     return 1.0;
 }
 
@@ -89,7 +92,8 @@ static vector<string> unlockedForms(const Player& player) {
 }
 
 static int scaleDamage(const Player& player, const BattleState& state, int base) {
-    return static_cast<int>(base * (player.powerLevel / 10000.0) * formMultiplier(state.form));
+    double powerBonus = 1.0 + (player.powerLevel - 10000) / 50000.0;
+    return static_cast<int>(base * powerBonus * formMultiplier(state.form));
 }
 
 static void hitEnemy(Enemy& enemy, int damage) {
@@ -154,19 +158,28 @@ static void applyMove(const Move& move, Player& player, Enemy& enemy, BattleStat
     }
 }
 
+// the first turn this move can be used
+static int firstReadyTurn(const Move& move, BattleState& state) {
+    int ready = state.readyTurn[move.getName()];    // 0 if never used
+    if (isSuperMove(move) && ready < SUPER_UNLOCK_TURN) {
+        ready = SUPER_UNLOCK_TURN;
+    }
+    return ready;
+}
+
 // returns false if the player backs out (no turn used)
-static bool specialMoveTurn(Player& player, Enemy& enemy, BattleState& state) {
+static bool attackTurn(Player& player, Enemy& enemy, BattleState& state) {
     vector<string> moves = player.equippedMoves;
     if (!player.superMove.empty()) {
         moves.push_back(player.superMove);
     }
 
-    cout << "\nSpecial Moves:\n";
+    cout << "\nAttack:\n";
     for (size_t i = 0; i < moves.size(); i++) {
         Move move = getMove(moves[i]);
         cout << i + 1 << ". " << move.getName() << " (" << move.getKiCost() << " Ki)";
-        if (isSuperMove(move) && state.turn < SUPER_UNLOCK_TURN) {
-            cout << " - unlocks turn " << SUPER_UNLOCK_TURN;
+        if (state.turn < firstReadyTurn(move, state)) {
+            cout << " - ready on turn " << firstReadyTurn(move, state);
         }
         cout << "\n";
     }
@@ -176,8 +189,8 @@ static bool specialMoveTurn(Player& player, Enemy& enemy, BattleState& state) {
     if (pick == 0) return false;
 
     Move move = getMove(moves[pick - 1]);
-    if (isSuperMove(move) && state.turn < SUPER_UNLOCK_TURN) {
-        cout << "That Super Move is not ready yet.\n";
+    if (state.turn < firstReadyTurn(move, state)) {
+        cout << "That move is not ready yet.\n";
         return false;
     }
     if (player.ki < move.getKiCost()) {
@@ -185,7 +198,19 @@ static bool specialMoveTurn(Player& player, Enemy& enemy, BattleState& state) {
         return false;
     }
 
+    if (move.getEffect() == DOUBLE_PREDICTION && state.lastDefense == 1) {
+        cout << "You can't dodge this turn, so that move would be wasted.\n";
+        return false;
+    }
+    if (move.getEffect() == BARRIER && state.lastDefense == 2) {
+        cout << "You can't block this turn, so that move would be wasted.\n";
+        return false;
+    }
+
     applyMove(move, player, enemy, state);
+
+    int cooldown = isSuperMove(move) ? SUPER_COOLDOWN : MOVE_COOLDOWN;
+    state.readyTurn[move.getName()] = state.turn + cooldown + 1;
     return true;
 }
 
@@ -200,27 +225,41 @@ static bool useSenzuBean(Player& player) {
     return true;
 }
 
+static int countItem(const vector<string>& items, const string& item) {
+    int count = 0;
+    for (size_t i = 0; i < items.size(); i++) {
+        if (items[i] == item) count++;
+    }
+    return count;
+}
+
+// returns false if the player backs out (no turn used)
+static bool itemTurn(Player& player) {
+    cout << "\nItems:\n";
+    cout << "1. Senzu Bean (x" << countItem(player.inventory, "Senzu Bean") << ")\n";
+    cout << "0. Back\n";
+
+    if (readChoice(0, 1) == 0) return false;
+    return useSenzuBean(player);
+}
+
 static void playerTurn(Player& player, Enemy& enemy, BattleState& state) {
     bool turnUsed = false;
     while (!turnUsed) {
-        cout << "\n1. Attack\n2. Special Moves\n3. Transform\n4. Charge Ki\n5. Senzu Bean\n";
-        int choice = readChoice(1, 5);
+        cout << "\n1. Attack\n2. Transform\n3. Charge Ki\n4. Item\n";
+        int choice = readChoice(1, 4);
 
         if (choice == 1) {
-            cout << "\n" << player.name << " attacks!\n";
-            hitEnemy(enemy, scaleDamage(player, state, ATTACK_DAMAGE));
-            turnUsed = true;
+            turnUsed = attackTurn(player, enemy, state);
         } else if (choice == 2) {
-            turnUsed = specialMoveTurn(player, enemy, state);
-        } else if (choice == 3) {
             turnUsed = transformTurn(player, state);
-        } else if (choice == 4) {
+        } else if (choice == 3) {
             player.ki += CHARGE_AMOUNT;
             if (player.ki > player.maxKi) player.ki = player.maxKi;
             cout << "\nYou charge your Ki.\n";
             turnUsed = true;
         } else {
-            turnUsed = useSenzuBean(player);
+            turnUsed = itemTurn(player);
         }
     }
 }
@@ -240,17 +279,33 @@ static bool predictAttack(int actualAttack, bool twoGuesses) {
 }
 
 static void damagePlayer(Player& player, int damage) {
-    if (hasItem(player.equipment, "Saiyan Battle Armor")) {
-        damage = damage * 80 / 100;
-    }
+    damage = damage * (100 - armorReduction(player.equippedItem)) / 100;
     player.health -= damage;
     if (player.health < 0) player.health = 0;
     cout << "You take " << damage << " damage.\n";
 }
 
+// the same defense can't be used two turns in a row
+static int chooseDefense(const BattleState& state) {
+    const string names[] = {"Dodge", "Block", "Counter"};
+    while (true) {
+        for (int i = 0; i < 3; i++) {
+            cout << i + 1 << ". " << names[i];
+            if (state.lastDefense == i + 1) cout << " (locked)";
+            cout << "  ";
+        }
+        cout << "\n";
+
+        int choice = readChoice(1, 3);
+        if (choice != state.lastDefense) return choice;
+        cout << names[choice - 1] << " was used last turn. Pick another.\n";
+    }
+}
+
 static void enemyTurn(Player& player, Enemy& enemy, BattleState& state) {
     if (state.enemyStunned) {
         cout << "\n" << enemy.getName() << " is blinded and misses his turn!\n";
+        state.lastDefense = 0;    // a turn passed, so the lock wears off
         return;
     }
 
@@ -259,11 +314,12 @@ static void enemyTurn(Player& player, Enemy& enemy, BattleState& state) {
 
     if (state.guaranteedDodge) {
         cout << "You teleport out of the way of " << enemy.getAttackName(attack) << "!\n";
+        state.lastDefense = 0;
         return;
     }
 
-    cout << "1. Dodge  2. Block  3. Counter\n";
-    int defense = readChoice(1, 3);
+    int defense = chooseDefense(state);
+    state.lastDefense = defense;
     bool correct = predictAttack(attack, defense == 1 && state.doubleGuess);
     int damage = enemy.getDamageFor(attack);
 
@@ -296,7 +352,7 @@ bool battle(Player& player, const string& enemyName) {
 
     player.health = player.maxHealth;
     player.ki = player.maxKi;
-    BattleState state = {1, "Base", false, false, false, false};
+    BattleState state = {1, "Base", false, false, false, false, {}, 0};
     bool won = false;
 
     cout << "\n*** " << enemy->getName() << " wants to fight! ***\n";

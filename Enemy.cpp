@@ -15,6 +15,17 @@ Enemy::Enemy(string enemyName, int enemyHealth, int enemyAttack, bool isEvilEnem
     physicalName = physical;
     kiName = ki;
     heavyName = heavy;
+
+    // standard warnings shared by the goons
+    physicalHint = name + " clenches his fists...";
+    kiHint = "Ki gathers in " + name + "'s palm...";
+    heavyHint = name + " powers up for something big...";
+}
+
+void Enemy::setHints(string physical, string ki, string heavy) {
+    physicalHint = physical;
+    kiHint = ki;
+    heavyHint = heavy;
 }
 
 string Enemy::getName() const { return name; }
@@ -46,9 +57,9 @@ string Enemy::getTelegraph(int actualAttack) const {
         shown = (actualAttack - 1 + (rand() % 2 + 1)) % 3 + 1;
     }
 
-    if (shown == PHYSICAL_ATTACK) return name + " clenches his fists...";
-    if (shown == KI_BLAST_ATTACK) return "Ki gathers in " + name + "'s palm...";
-    return name + " powers up for something big...";
+    if (shown == PHYSICAL_ATTACK) return physicalHint;
+    if (shown == KI_BLAST_ATTACK) return kiHint;
+    return heavyHint;
 }
 
 string Enemy::getAttackName(int attackType) const {
@@ -74,7 +85,12 @@ Enemy* createEnemy(const string& enemyName) {
         return new Enemy("Pui Pui", 120, 14, true, 80, 0, "Rapid Punches", "Ki Barrage", "Gravity Strike");
     if (enemyName == "Yakon")
         return new Enemy("Yakon", 150, 16, true, 75, 0, "Claw Slash", "Tongue Lash", "Devouring Charge");
-    if (enemyName == "Dabura")
-        return new Enemy("Dabura", 260, 20, true, 70, 0, "Sword Slash", "Evil Flame", "Stone Spit");
+    if (enemyName == "Dabura") {
+        Enemy* dabura = new Enemy("Dabura", 260, 20, true, 70, 0, "Sword Slash", "Evil Flame", "Stone Spit");
+        dabura->setHints("Dabura draws his sword and tightens his grip...",
+                         "Dark flames flicker around Dabura's hand...",
+                         "Dabura takes a deep breath, and his cheeks swell...");
+        return dabura;
+    }
     return nullptr;
 }
