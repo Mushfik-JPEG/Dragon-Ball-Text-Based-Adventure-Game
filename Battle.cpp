@@ -24,6 +24,7 @@ struct BattleState {
     bool doubleGuess;
     bool barrier;
     bool enemyStunned;
+    string lastMove;               // special move used this turn
     map<string, int> readyTurn;    // the turn each used move is available again
     int lastDefense;               // 1 Dodge, 2 Block, 3 Counter, 0 none
 };
@@ -208,6 +209,7 @@ static bool attackTurn(Player& player, Enemy& enemy, BattleState& state) {
     }
 
     applyMove(move, player, enemy, state);
+    state.lastMove = move.getName();
 
     int cooldown = isSuperMove(move) ? SUPER_COOLDOWN : MOVE_COOLDOWN;
     state.readyTurn[move.getName()] = state.turn + cooldown + 1;
@@ -343,23 +345,52 @@ static void enemyTurn(Player& player, Enemy& enemy, BattleState& state) {
     }
 }
 
-bool battle(Player& player, const string& enemyName) {
+// did the move just used trigger this fight's secret?
+static bool secretTriggered(const FightRules& rules, const BattleState& state) {
+    if (!rules.secretForm.empty() && state.form != rules.secretForm) {
+        return false;
+    }
+    for (size_t i = 0; i < rules.secretMoves.size(); i++) {
+        if (state.lastMove == rules.secretMoves[i]) return true;
+    }
+    return false;
+}
+
+bool battle(Player& player, const string& enemyName, int enemyHealthChange) {
+    FightRules rules;
+    rules.enemyHealthChange = enemyHealthChange;
+    return battle(player, enemyName, rules);
+}
+
+bool battle(Player& player, const string& enemyName, FightRules& rules) {
     Enemy* enemy = createEnemy(enemyName);
     if (enemy == nullptr) {
         cout << "No enemy named " << enemyName << ".\n";
         return false;
     }
 
-    player.health = player.maxHealth;
-    player.ki = player.maxKi;
-    BattleState state = {1, "Base", false, false, false, false, {}, 0};
+    // health and Ki carry over from the last fight; Story.cpp handles healing
+    if (rules.enemyHealthChange < 0) {
+        enemy->takeDamage(-rules.enemyHealthChange);
+    } else {
+        enemy->boost(rules.enemyHealthChange);
+    }
+    rules.secretUsed = false;
+
+    BattleState state = {1, "Base", false, false, false, false, "", {}, 0};
     bool won = false;
 
     cout << "\n*** " << enemy->getName() << " wants to fight! ***\n";
 
     while (true) {
         showBattleStatus(player, *enemy, state);
+        state.lastMove = "";
         playerTurn(player, *enemy, state);
+        if (secretTriggered(rules, state)) {
+            rules.secretUsed = true;
+            won = true;
+            break;
+        }
         if (enemy->isDefeated()) {
             won = true;
             break;
@@ -371,6 +402,10 @@ bool battle(Player& player, const string& enemyName) {
             break;
         }
         if (player.health <= 0) {
+            break;
+        }
+        if (rules.surviveRounds > 0 && state.turn >= rules.surviveRounds) {
+            won = true;
             break;
         }
         if (enemy->getRoundsToSurvive() > 0 && state.turn >= enemy->getRoundsToSurvive()) {
@@ -396,7 +431,11 @@ bool battle(Player& player, const string& enemyName) {
     }
 
     if (won) {
-        cout << "\nYou defeated " << enemy->getName() << "!\n";
+        if (enemy->isDefeated()) {
+            cout << "\nYou defeated " << enemy->getName() << "!\n";
+        } else if (!rules.secretUsed) {
+            cout << "\nYou held off " << enemy->getName() << "!\n";
+        }
         player.powerLevel += WIN_POWER_REWARD;
         cout << "Power Level increased by " << WIN_POWER_REWARD << "!\n";
     } else {
@@ -405,14 +444,4 @@ bool battle(Player& player, const string& enemyName) {
 
     delete enemy;
     return won;
-}
-
-// test fight for now; the story chapters will go here
-void battleSection(Player& player) {
-    while (!battle(player, "Spopovich")) {
-        cout << "\nTry again?\n1. Yes\n2. No\n";
-        if (readChoice(1, 2) == 2) {
-            return;
-        }
-    }
 }

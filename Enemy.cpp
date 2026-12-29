@@ -41,6 +41,11 @@ void Enemy::takeDamage(int amount) {
     }
 }
 
+void Enemy::boost(int amount) {
+    health += amount;
+    maxHealth += amount;
+}
+
 bool Enemy::isDefeated() const {
     return health <= 0;
 }

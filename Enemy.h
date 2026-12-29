@@ -39,6 +39,7 @@ public:
     void setHints(std::string physical, std::string ki, std::string heavy);
 
     void takeDamage(int amount);
+    void boost(int amount);      // gives the enemy extra health
     bool isDefeated() const;
 
     int chooseAttack() const;                       // random 1, 2 or 3

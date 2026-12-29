@@ -61,7 +61,7 @@ static vector<Move> buildMoveList() {
     // sold at Capsule Corp
     moves.push_back(Move("Dragon Fist", 75, 40, PHYSICAL, NO_EFFECT, "A dragon of golden pure ki that bursts through the enemy."));
     moves.push_back(Move("Full Power Kamehameha", 80, 45, KI_ATTACK, NO_EFFECT, "A Kamehameha that combines a regular and a Super Kamehameha."));
-    moves.push_back(Move("Stardust Breaker", 100, 50, KI_ATTACK, EVIL_BANE, "A prismatic ball of rainbow light."));
+    moves.push_back(Move("Stardust Breaker", 100, 85, KI_ATTACK, EVIL_BANE, "A prismatic ball of rainbow light."));
 
     return moves;
 }
