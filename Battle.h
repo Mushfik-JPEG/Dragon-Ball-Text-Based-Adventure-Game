@@ -10,10 +10,14 @@ struct FightRules {
     int enemyHealthChange;                  // negative = weaker, positive = stronger
     int surviveRounds;                      // 0 means the enemy must be defeated
     std::vector<std::string> secretMoves;   // using one of these ends the fight
-    std::string secretForm;                 // form needed for the secret ("" = any)
+    std::string secretForm;                 // form needed for secretMoves ("" = any)
+    std::string anyFormMove;                // ends the fight in any form
+    std::string boostedMove;                // this move hits harder...
+    std::string boostedForm;                // ...while in this form
+    int boostMultiplier;
     bool secretUsed;                        // set by battle()
 
-    FightRules() : enemyHealthChange(0), surviveRounds(0), secretUsed(false) {}
+    FightRules() : enemyHealthChange(0), surviveRounds(0), boostMultiplier(1), secretUsed(false) {}
 };
 
 bool battle(Player& player, const std::string& enemyName, FightRules& rules);

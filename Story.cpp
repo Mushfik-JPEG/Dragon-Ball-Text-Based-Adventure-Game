@@ -233,7 +233,8 @@ static bool eggChamber(Player& player) {
     FightRules rules;
     rules.surviveRounds = 3;
     rules.secretForm = "Super Saiyan 2";
-    rules.secretMoves = {"Full Power Kamehameha", "Stardust Breaker"};
+    rules.secretMoves = {"Full Power Kamehameha"};
+    rules.anyFormMove = "Stardust Breaker";
 
     if (askChoice("Who do you help?", {"Fight Dabura beside Gohan.", "Protect Shin."}) == 1) {
         rules.enemyHealthChange = -40;

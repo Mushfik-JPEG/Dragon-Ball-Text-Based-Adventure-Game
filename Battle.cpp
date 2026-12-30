@@ -25,6 +25,9 @@ struct BattleState {
     bool barrier;
     bool enemyStunned;
     string lastMove;               // special move used this turn
+    string boostedMove;            // copied from the fight's rules
+    string boostedForm;
+    int boostMultiplier;
     map<string, int> readyTurn;    // the turn each used move is available again
     int lastDefense;               // 1 Dodge, 2 Block, 3 Counter, 0 none
 };
@@ -347,6 +350,9 @@ static void enemyTurn(Player& player, Enemy& enemy, BattleState& state) {
 
 // did the move just used trigger this fight's secret?
 static bool secretTriggered(const FightRules& rules, const BattleState& state) {
+    if (!state.lastMove.empty() && state.lastMove == rules.anyFormMove) {
+        return true;
+    }
     if (!rules.secretForm.empty() && state.form != rules.secretForm) {
         return false;
     }
