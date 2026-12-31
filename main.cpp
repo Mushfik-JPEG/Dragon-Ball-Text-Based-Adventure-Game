@@ -14,6 +14,11 @@ int main() {
     Player player("");
 
     createCharacter(player);
+
+    if (runTestMode(player)) {
+        return 0;    // test mode skips part 1
+    }
+
     kameHouseOpening(player);
     locationMenu(player);
 

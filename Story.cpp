@@ -573,6 +573,15 @@ static void chapterThree(Player& player) {
     cout << "\n============ END OF CHAPTER 3 ============\n";
 }
 
+static void playFromChapterTwo(Player& player) {
+    if (player.storyPath == "Gohan") {
+        if (!gohanPath(player)) return;
+    } else {
+        if (!gokuPath(player)) return;
+    }
+    chapterThree(player);
+}
+
 void battleSection(Player& player) {
     fullHeal(player);
     arrivalScene(player);
@@ -583,10 +592,89 @@ void battleSection(Player& player) {
     cout << "\nYou chose the " << player.storyPath << " path.\n";
     cout << "============ END OF CHAPTER 1 ============\n";
 
-    if (player.storyPath == "Gohan") {
-        if (!gohanPath(player)) return;
-    } else {
-        if (!gokuPath(player)) return;
+    playFromChapterTwo(player);
+}
+
+// ================= TEST MODE (delete before submitting) =================
+
+static void giveAllTechniques(Player& player) {
+    const vector<string> extra = {
+        "Masenko", "Special Beam Cannon", "Instant Transmission", "Spirit Bomb",
+        "Super Kamehameha", "Final Flash", "Barrier", "Big Bang Attack",
+        "Dragon Fist", "Full Power Kamehameha", "Stardust Breaker"
+    };
+    for (size_t i = 0; i < extra.size(); i++) {
+        bool owned = false;
+        for (size_t j = 0; j < player.techniques.size(); j++) {
+            if (player.techniques[j] == extra[i]) owned = true;
+        }
+        if (!owned) player.techniques.push_back(extra[i]);
     }
-    chapterThree(player);
+}
+
+static void testBuffMenu(Player& player) {
+    while (true) {
+        cout << "\nPower " << player.powerLevel << " | HP " << player.maxHealth
+             << " | Form " << player.transformation
+             << " | Super Move " << (player.superMove.empty() ? "none" : player.superMove) << "\n";
+
+        int choice = askChoice("TEST BUFFS", {
+            "Power Level 20,000",
+            "All techniques",
+            "Choose Super Move",
+            "Choose transformation",
+            "5 Senzu Beans",
+            "Saiyan Battle Armor (equipped)",
+            "Huge health (can't lose)",
+            "START"
+        });
+
+        if (choice == 1) {
+            player.powerLevel = 20000;
+        } else if (choice == 2) {
+            giveAllTechniques(player);
+        } else if (choice == 3) {
+            const vector<string> supers = {"Stardust Breaker", "Full Power Kamehameha",
+                                           "Dragon Fist", "Spirit Bomb"};
+            player.superMove = supers[askChoice("Super Move:", supers) - 1];
+            giveAllTechniques(player);
+        } else if (choice == 4) {
+            const vector<string> forms = {"Super Saiyan 1", "Super Saiyan 2",
+                                          "Super Saiyan 3", "Ultimate"};
+            player.transformation = forms[askChoice("Highest form:", forms) - 1];
+        } else if (choice == 5) {
+            for (int i = 0; i < 5; i++) player.inventory.push_back("Senzu Bean");
+        } else if (choice == 6) {
+            player.equipment.push_back("Saiyan Battle Armor");
+            player.equippedItem = "Saiyan Battle Armor";
+        } else if (choice == 7) {
+            player.maxHealth = 9999;
+        } else {
+            return;
+        }
+    }
+}
+
+bool runTestMode(Player& player) {
+    if (player.name != "debug") {
+        return false;
+    }
+
+    int chapter = askChoice("TEST MODE: start at which chapter?", {"Chapter 1", "Chapter 2", "Chapter 3"});
+    if (chapter > 1) {
+        int path = askChoice("Which path?", {"Goku", "Gohan"});
+        player.storyPath = (path == 1) ? "Goku" : "Gohan";
+    }
+
+    testBuffMenu(player);
+    fullHeal(player);
+
+    if (chapter == 1) {
+        battleSection(player);
+    } else if (chapter == 2) {
+        playFromChapterTwo(player);
+    } else {
+        chapterThree(player);
+    }
+    return true;
 }
