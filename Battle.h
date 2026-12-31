@@ -15,9 +15,15 @@ struct FightRules {
     std::string boostedMove;                // this move hits harder...
     std::string boostedForm;                // ...while in this form
     int boostMultiplier;
+    bool stopAtHalf;                        // fight ends at half enemy health
+    bool enemyHeals;                        // enemy heals fully every turn
+    bool trueFirstHint;                     // the first warning never lies
+    bool scriptedLoss;                      // player is meant to lose after surviveRounds
     bool secretUsed;                        // set by battle()
 
-    FightRules() : enemyHealthChange(0), surviveRounds(0), boostMultiplier(1), secretUsed(false) {}
+    FightRules() : enemyHealthChange(0), surviveRounds(0), boostMultiplier(1),
+                   stopAtHalf(false), enemyHeals(false), trueFirstHint(false),
+                   scriptedLoss(false), secretUsed(false) {}
 };
 
 bool battle(Player& player, const std::string& enemyName, FightRules& rules);

@@ -231,7 +231,10 @@ static bool eggChamber(Player& player) {
     });
 
     FightRules rules;
-    rules.surviveRounds = 3;
+    rules.surviveRounds = 4;
+    rules.boostedMove = "Full Power Kamehameha";
+    rules.boostedForm = "Super Saiyan 2";
+    rules.boostMultiplier = 2;
     rules.secretForm = "Super Saiyan 2";
     rules.secretMoves = {"Full Power Kamehameha"};
     rules.anyFormMove = "Stardust Breaker";
@@ -340,11 +343,234 @@ static void leaveForEarth(const Player& player) {
     });
 }
 
-static void gohanPath(Player& player) {
-    if (!eggChamber(player)) return;
+static bool gohanPath(Player& player) {
+    if (!eggChamber(player)) return false;
     worldOfTheKais(player);
     leaveForEarth(player);
     cout << "\n============ END OF CHAPTER 2 ============\n";
+    return true;
+}
+
+// repeats a story fight until it ends; returns false if the player quits
+static bool fightWithRules(Player& player, const string& enemyName, FightRules& rules) {
+    while (!battle(player, enemyName, rules)) {
+        if (askChoice("Try the fight again?", {"Yes", "Quit"}) == 2) {
+            return false;
+        }
+        fullHeal(player);
+    }
+    return true;
+}
+
+static bool duelWithDabura(Player& player) {
+    showPages({
+        "The crowd and the ship are far behind. Goku and Vegeta face each other\n"
+        "across a barren wasteland. A red-skinned figure steps out from the rocks\n"
+        "and draws his sword.",
+
+        "Dabura: Master Babidi does not like fair fights.\n"
+        "Vegeta: Stay out of my way, demon. Kakarot is mine.\n"
+        "Goku: " + player.name + ", keep Dabura off my back!"
+    });
+
+    FightRules rules;
+    rules.stopAtHalf = true;
+    if (askChoice("How do you face Dabura?", {"Charge him.", "Guard and watch."}) == 1) {
+        rules.enemyHealthChange = -40;
+        cout << "\nYou strike first!\n";
+    } else {
+        rules.trueFirstHint = true;
+        cout << "\nYou study the way he moves.\n";
+    }
+    return fightWithRules(player, "Dabura", rules);
+}
+
+// returns false if the story is over (secret ending or the player quit)
+static bool vegetasStand(Player& player) {
+    showPages({
+        "A deep rumble rolls across the land. In the distance, pink smoke pours\n"
+        "into the sky.\n"
+        "Babidi: All that lovely energy from your little fight. Thank you so much!",
+
+        "You turn to look for only a moment. It is a moment too long, and Dabura's\n"
+        "blade finds your side.\n"
+        "Goku: Hey! Your fight's with me now.",
+
+        "One blast, and Dabura is gone. Goku kneels beside you and snaps his last\n"
+        "Senzu Bean in two.\n"
+        "Goku: Half for you, half for Vegeta. We're going to need you both."
+    });
+    fullHeal(player);
+    cout << "Health and Ki restored!\n";
+
+    showPages({"Vegeta: This is my mess. You can help, or you can get out of the way."});
+
+    FightRules rules;
+    rules.surviveRounds = 3;
+    rules.enemyHeals = true;
+    rules.anyFormMove = "Stardust Breaker";
+    if (!fightWithRules(player, "Majin Buu", rules)) return false;
+
+    if (rules.secretUsed) {
+        player.defeatedBuuEarly = true;
+        showPages({
+            "The light tears through Majin Buu, and this time nothing grows back.\n"
+            "Not one scrap of pink remains.",
+
+            "Vegeta: ...You did that? Hmph. Don't expect me to thank you."
+        });
+        cout << "\n============ SECRET ENDING ============\n";
+        return false;
+    }
+    return true;
+}
+
+static void finalExplosion(Player& player) {
+    showPages({
+        "Nothing you throw at Buu lasts. Every wound closes, and he laughs.\n"
+        "Vegeta: " + player.name + ". Take the others and go."
+    });
+
+    if (askChoice("How do you answer?", {"\"I'm not leaving you.\"", "\"Make it count.\""}) == 1) {
+        cout << "\nVegeta: You don't get a say.\n";
+    } else {
+        cout << "\nVegeta: I always do.\n";
+    }
+
+    showPages({
+        "Vegeta spreads his arms. The light swallows the wasteland, and then there\n"
+        "is silence.",
+
+        "Piccolo: Can you hear me? Buu is not finished. Get to Kami's Lookout, now!"
+    });
+}
+
+static void kamisLookout(Player& player) {
+    showPages({"Goku: Vegeta bought us time. Let's not waste it. Show me how far you've come."});
+
+    if (player.transformation == "Super Saiyan 2") {
+        player.transformation = "Super Saiyan 3";
+        cout << "\nGoku teaches you Super Saiyan 3!\n";
+        showPages({"Goku: You're ready. Hold on tight, because this one drains you fast."});
+    } else {
+        player.transformation = "Super Saiyan 2";
+        cout << "\nGoku teaches you Super Saiyan 2!\n";
+        showPages({"Goku: One step at a time. This will still make a big difference."});
+    }
+    restStop(player);
+}
+
+static bool gokuPath(Player& player) {
+    if (!duelWithDabura(player)) return false;
+    if (!vegetasStand(player)) return false;
+    finalExplosion(player);
+    kamisLookout(player);
+    cout << "\n============ END OF CHAPTER 2 ============\n";
+    return true;
+}
+
+// a Buu fight where Stardust Breaker always gives the secret ending.
+// returns false if the story is over
+static bool buuFight(Player& player, const string& enemyName, FightRules& rules) {
+    rules.anyFormMove = "Stardust Breaker";
+    if (!fightWithRules(player, enemyName, rules)) return false;
+
+    if (rules.secretUsed) {
+        player.defeatedBuuEarly = true;
+        showPages({
+            "The light tears through Buu, and only the evil burns away. Everyone he\n"
+            "swallowed tumbles out, unharmed.",
+
+            "Gohan: " + player.name + "... you actually did it. It's over."
+        });
+        cout << "\n============ SECRET ENDING ============\n";
+        return false;
+    }
+    return true;
+}
+
+// Goku path only: the second round against Majin Buu
+static bool roadToSuperBuu(Player& player) {
+    fullHeal(player);
+    showPages({
+        "Buu finds the Lookout before anyone is ready. Goku steps to the edge and\n"
+        "cracks his neck.\n"
+        "Goku: I'll buy the kids some time. " + player.name + ", watch closely. You won't\n"
+        "      see this twice.",
+
+        "His hair pours down his back and the whole sky shakes."
+    });
+
+    FightRules rules;
+    rules.surviveRounds = 4;
+    if (!buuFight(player, "Majin Buu", rules)) return false;
+
+    showPages({
+        "Piccolo: Goten and Trunks have mastered fusion. Gotenks is ready, more or less.",
+
+        "Before he can prove it, Buu changes into something taller and leaner. A new\n"
+        "power lands beside you. It is Gohan, stronger than you have ever felt him.\n"
+        "Gohan: Sorry I'm late. Ready, " + player.name + "?"
+    });
+    restStop(player);
+    return true;
+}
+
+static void chapterThree(Player& player) {
+    if (player.storyPath == "Goku") {
+        if (!roadToSuperBuu(player)) return;
+        showPages({"Super Buu: The long-haired one isn't fighting? Then you'll have to do.\n"
+                   "Gohan: Dad bought us time, " + player.name + ". Let's not waste it."});
+    } else {
+        showPages({"Super Buu: You smell different. Did you go somewhere to get stronger?\n"
+                   "Gohan: Far enough. You won't like what we brought back."});
+    }
+
+    // from here on, both paths are the same
+    FightRules first;
+    first.stopAtHalf = true;
+    if (!buuFight(player, "Super Buu", first)) return;
+
+    showPages({
+        "Buu staggers. Gotenks swoops in to gloat, far too close. A pink blob rises\n"
+        "silently behind him and swallows him whole. When the steam clears, Buu is\n"
+        "wearing Gotenks's vest.",
+
+        "Buu: Did you lose something? Don't worry. I'm taking very good care of him.\n"
+        "Gohan: Gotenks... " + player.name + ", don't let him get behind you!"
+    });
+
+    FightRules loss;
+    loss.surviveRounds = 4;
+    loss.scriptedLoss = true;
+    loss.enemyHeals = true;
+    if (!buuFight(player, "Buutenks", loss)) return;
+
+    showPages({
+        "You hit the ground hard. Gohan stands over you, guarding, and never sees\n"
+        "the shape rising at his back.\n"
+        "Gohan: Run, " + player.name + "! Run!",
+
+        "The blob closes. Buu's body shifts, and now he wears Gohan's face of calm.\n"
+        "Buuhan: Much better. Now who's left?",
+
+        "Goku: Me. And I brought jewelry.",
+
+        "He holds up a single earring, then stops and turns his head.\n"
+        "Goku: Wait. I know that energy. Vegeta? They let you come back?",
+
+        "A familiar voice speaks behind you.\n"
+        "Vegeta: For one day. Don't make it mean anything.\n"
+        "Vegeta: Absolutely not.\n"
+        "Goku: Your wife is down here, Vegeta. So is your son.",
+
+        "For a long moment Vegeta does not move. Then he snatches the other earring.\n"
+        "Vegeta: Never speak of this.",
+
+        "The flash is blinding. One warrior stands where two stood before.\n"
+        "Vegito: " + player.name + ", you've done plenty. Now stay close and pay attention."
+    });
+    cout << "\n============ END OF CHAPTER 3 ============\n";
 }
 
 void battleSection(Player& player) {
@@ -358,8 +584,9 @@ void battleSection(Player& player) {
     cout << "============ END OF CHAPTER 1 ============\n";
 
     if (player.storyPath == "Gohan") {
-        gohanPath(player);
+        if (!gohanPath(player)) return;
     } else {
-        cout << "The Goku path is coming soon.\n";
+        if (!gokuPath(player)) return;
     }
+    chapterThree(player);
 }

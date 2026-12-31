@@ -30,6 +30,7 @@ struct BattleState {
     int boostMultiplier;
     map<string, int> readyTurn;    // the turn each used move is available again
     int lastDefense;               // 1 Dodge, 2 Block, 3 Counter, 0 none
+    bool trueFirstHint;
 };
 
 static int readChoice(int low, int high) {
@@ -158,7 +159,12 @@ static void applyMove(const Move& move, Player& player, Enemy& enemy, BattleStat
         cout << "The evil in " << enemy.getName() << " is torn apart!\n";
         enemy.takeDamage(enemy.getHealth());
     } else {
-        hitEnemy(enemy, scaleDamage(player, state, move.getDamage()));
+        int damage = scaleDamage(player, state, move.getDamage());
+        if (move.getName() == state.boostedMove && state.form == state.boostedForm) {
+            damage *= state.boostMultiplier;
+            cout << "Your " << move.getName() << " surges with power!\n";
+        }
+        hitEnemy(enemy, damage);
     }
 }
 
@@ -315,7 +321,7 @@ static void enemyTurn(Player& player, Enemy& enemy, BattleState& state) {
     }
 
     int attack = enemy.chooseAttack();
-    cout << "\n" << enemy.getTelegraph(attack) << "\n";
+    cout << "\n" << enemy.getTelegraph(attack, state.trueFirstHint && state.turn == 1) << "\n";
 
     if (state.guaranteedDodge) {
         cout << "You teleport out of the way of " << enemy.getAttackName(attack) << "!\n";
@@ -383,8 +389,11 @@ bool battle(Player& player, const string& enemyName, FightRules& rules) {
     }
     rules.secretUsed = false;
 
-    BattleState state = {1, "Base", false, false, false, false, "", {}, 0};
+    BattleState state = {1, "Base", false, false, false, false, "",
+                         rules.boostedMove, rules.boostedForm, rules.boostMultiplier, {}, 0, rules.trueFirstHint};
     bool won = false;
+    // the enemy cannot fall up to and including this turn
+    int enemyStandsUntil = rules.scriptedLoss ? rules.surviveRounds : rules.surviveRounds - 1;
 
     cout << "\n*** " << enemy->getName() << " wants to fight! ***\n";
 
@@ -397,15 +406,30 @@ bool battle(Player& player, const string& enemyName, FightRules& rules) {
             won = true;
             break;
         }
+        if (rules.stopAtHalf && enemy->getHealth() <= enemy->getMaxHealth() / 2) {
+            won = true;
+            break;
+        }
+        if (enemy->isDefeated() && state.turn <= enemyStandsUntil) {
+            enemy->boost(1);    // timed story fights always last long enough
+            cout << enemy->getName() << " refuses to fall!\n";
+        }
         if (enemy->isDefeated()) {
             won = true;
             break;
         }
 
         enemyTurn(player, *enemy, state);
+        if (enemy->isDefeated() && state.turn <= enemyStandsUntil) {
+            enemy->boost(1);
+        }
         if (enemy->isDefeated()) {
             won = true;
             break;
+        }
+        if (rules.scriptedLoss && player.health <= 0) {
+            player.health = 1;
+            cout << "You barely stay on your feet!\n";
         }
         if (player.health <= 0) {
             break;
@@ -417,6 +441,15 @@ bool battle(Player& player, const string& enemyName, FightRules& rules) {
         if (enemy->getRoundsToSurvive() > 0 && state.turn >= enemy->getRoundsToSurvive()) {
             won = true;
             break;
+        }
+
+        if (rules.stopAtHalf && enemy->getHealth() <= enemy->getMaxHealth() / 2) {
+            won = true;     // a counterattack reached the halfway point
+            break;
+        }
+        if (rules.enemyHeals) {
+            enemy->healFull();
+            cout << enemy->getName() << "'s wounds close up completely!\n";
         }
 
         // effects only cover one enemy attack
@@ -436,7 +469,9 @@ bool battle(Player& player, const string& enemyName, FightRules& rules) {
         state.turn++;
     }
 
-    if (won) {
+    if (won && rules.scriptedLoss && !rules.secretUsed) {
+        cout << "\n" << enemy->getName() << " is too strong...\n";
+    } else if (won) {
         if (enemy->isDefeated()) {
             cout << "\nYou defeated " << enemy->getName() << "!\n";
         } else if (!rules.secretUsed) {

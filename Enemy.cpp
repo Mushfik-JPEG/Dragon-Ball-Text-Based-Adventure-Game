@@ -46,6 +46,10 @@ void Enemy::boost(int amount) {
     maxHealth += amount;
 }
 
+void Enemy::healFull() {
+    health = maxHealth;
+}
+
 bool Enemy::isDefeated() const {
     return health <= 0;
 }
@@ -54,11 +58,11 @@ int Enemy::chooseAttack() const {
     return rand() % 3 + 1;
 }
 
-string Enemy::getTelegraph(int actualAttack) const {
+string Enemy::getTelegraph(int actualAttack, bool alwaysTrue) const {
     int shown = actualAttack;
 
     // sometimes the enemy fakes you out and shows a different attack
-    if (rand() % 100 >= hintAccuracy) {
+    if (!alwaysTrue && rand() % 100 >= hintAccuracy) {
         shown = (actualAttack - 1 + (rand() % 2 + 1)) % 3 + 1;
     }
 
@@ -96,6 +100,27 @@ Enemy* createEnemy(const string& enemyName) {
                          "Dark flames flicker around Dabura's hand...",
                          "Dabura takes a deep breath, and his cheeks swell...");
         return dabura;
+    }
+    if (enemyName == "Majin Buu") {
+        Enemy* buu = new Enemy("Majin Buu", 400, 22, true, 65, 0, "Belly Bounce", "Innocence Cannon", "Angry Explosion");
+        buu->setHints("Majin Buu puffs out his belly and giggles...",
+                      "Majin Buu's antenna begins to glow pink...",
+                      "Steam pours from the holes in Majin Buu's head...");
+        return buu;
+    }
+    if (enemyName == "Super Buu") {
+        Enemy* buu = new Enemy("Super Buu", 500, 24, true, 60, 0, "Stretch Punch", "Vanishing Beam", "Human Extinction Attack");
+        buu->setHints("Super Buu cracks his knuckles and stretches his arms...",
+                      "Super Buu points a single finger at you...",
+                      "Super Buu throws his head back as the sky turns pink...");
+        return buu;
+    }
+    if (enemyName == "Buutenks") {
+        Enemy* buu = new Enemy("Buutenks", 650, 28, true, 60, 0, "Gotenks Rush", "Galactic Donut", "Super Ghost Attack");
+        buu->setHints("Buutenks bounces on his toes, grinning like a child...",
+                      "A ring of light spins above Buutenks' finger...",
+                      "Buutenks takes a huge breath and puffs out his cheeks...");
+        return buu;
     }
     return nullptr;
 }

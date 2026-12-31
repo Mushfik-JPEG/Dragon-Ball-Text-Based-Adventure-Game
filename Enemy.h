@@ -39,11 +39,12 @@ public:
     void setHints(std::string physical, std::string ki, std::string heavy);
 
     void takeDamage(int amount);
+    void healFull();
     void boost(int amount);      // gives the enemy extra health
     bool isDefeated() const;
 
     int chooseAttack() const;                       // random 1, 2 or 3
-    std::string getTelegraph(int actualAttack) const;
+    std::string getTelegraph(int actualAttack, bool alwaysTrue = false) const;
     std::string getAttackName(int attackType) const;
     int getDamageFor(int attackType) const;
 };
