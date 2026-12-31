@@ -118,7 +118,7 @@ Enemy* createEnemy(const string& enemyName) {
     if (enemyName == "Buutenks") {
         Enemy* buu = new Enemy("Buutenks", 650, 28, true, 60, 0, "Gotenks Rush", "Galactic Donut", "Super Ghost Attack");
         buu->setHints("Buutenks bounces on his toes, grinning like a child...",
-                      "A ring of light spins above Buutenks' finger...",
+                      "A ring of light spins above Buutenks finger...",
                       "Buutenks takes a huge breath and puffs out his cheeks...");
         return buu;
     }
