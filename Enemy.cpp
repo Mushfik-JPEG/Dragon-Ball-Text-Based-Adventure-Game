@@ -118,8 +118,22 @@ Enemy* createEnemy(const string& enemyName) {
     if (enemyName == "Buutenks") {
         Enemy* buu = new Enemy("Buutenks", 650, 28, true, 60, 0, "Gotenks Rush", "Galactic Donut", "Super Ghost Attack");
         buu->setHints("Buutenks bounces on his toes, grinning like a child...",
-                      "A ring of light spins above Buutenks finger...",
+                      "A ring of light spins above Buutenks' finger...",
                       "Buutenks takes a huge breath and puffs out his cheeks...");
+        return buu;
+    }
+    if (enemyName == "Buuhan") {
+        Enemy* buu = new Enemy("Buuhan", 800, 28, true, 60, 0, "Crushing Elbow", "Special Beam Cannon", "Planet Buster");
+        buu->setHints("Buuhan drops into Gohan's fighting stance...",
+                      "Buuhan puts two fingers to his forehead...",
+                      "Buuhan raises one hand, and the ground begins to crack...");
+        return buu;
+    }
+    if (enemyName == "Kid Buu") {
+        Enemy* buu = new Enemy("Kid Buu", 1000, 32, true, 55, 0, "Wild Rush", "Vanishing Ball", "Planet Burst");
+        buu->setHints("Kid Buu beats his chest and shrieks...",
+                      "A small pink light forms in Kid Buu's hand...",
+                      "Kid Buu raises both arms high, laughing...");
         return buu;
     }
     return nullptr;

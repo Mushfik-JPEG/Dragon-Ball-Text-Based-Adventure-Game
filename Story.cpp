@@ -516,9 +516,9 @@ static bool roadToSuperBuu(Player& player) {
     return true;
 }
 
-static void chapterThree(Player& player) {
+static bool chapterThree(Player& player) {
     if (player.storyPath == "Goku") {
-        if (!roadToSuperBuu(player)) return;
+        if (!roadToSuperBuu(player)) return false;
         showPages({"Super Buu: The long-haired one isn't fighting? Then you'll have to do.\n"
                    "Gohan: Dad bought us time, " + player.name + ". Let's not waste it."});
     } else {
@@ -529,7 +529,7 @@ static void chapterThree(Player& player) {
     // from here on, both paths are the same
     FightRules first;
     first.stopAtHalf = true;
-    if (!buuFight(player, "Super Buu", first)) return;
+    if (!buuFight(player, "Super Buu", first)) return false;
 
     showPages({
         "Buu staggers. Gotenks swoops in to gloat, far too close. A pink blob rises\n"
@@ -544,7 +544,7 @@ static void chapterThree(Player& player) {
     loss.surviveRounds = 4;
     loss.scriptedLoss = true;
     loss.enemyHeals = true;
-    if (!buuFight(player, "Buutenks", loss)) return;
+    if (!buuFight(player, "Buutenks", loss)) return false;
 
     showPages({
         "You hit the ground hard. Gohan stands over you, guarding, and never sees\n"
@@ -571,6 +571,189 @@ static void chapterThree(Player& player) {
         "Vegito: " + player.name + ", you've done plenty. Now stay close and pay attention."
     });
     cout << "\n============ END OF CHAPTER 3 ============\n";
+    return true;
+}
+
+// the player controls Vegito for this fight; returns false if they quit
+static bool vegitoFight() {
+    Player* vegito = new Player("Vegito");    // a separate fighter on the heap
+    vegito->maxHealth = vegito->health = 200;
+    vegito->maxKi = vegito->ki = 150;
+    vegito->powerLevel = 50000;
+    vegito->inventory.clear();
+    vegito->equippedMoves = {"Kamehameha", "Galick Gun", "Ki Blitz", "Barrier"};
+    vegito->superMove = "Final Flash";
+
+    FightRules rules;
+    rules.stopAtHalf = true;
+    cout << "\nYou are now controlling Vegito!\n";
+    bool won = fightWithRules(*vegito, "Buuhan", rules);
+
+    delete vegito;
+    return won;
+}
+
+static bool chapterFour(Player& player) {
+    showPages({
+        "Buuhan: Two weaklings glued together. Is that supposed to scare me?\n"
+        "Vegito: You should be asking how long I feel like playing."
+    });
+    if (!vegitoFight()) return false;
+
+    showPages({
+        "Buu's blob sweeps wide. Vegito sees it coming, smiles, and lets it close\n"
+        "around him. Goku and Vegeta are now inside Buu.",
+
+        "Buuhan turns slowly until his eyes find you.\n"
+        "Buuhan: Your hero is gone. You're next.",
+
+        "He takes one step toward you and stops. His hand goes to his stomach.\n"
+        "Buuhan: What... what are they doing in there?",
+
+        "Gohan's strength drains out of him first, and his face changes. Then\n"
+        "Gotenks's vest fades away. His body swells and twists as each\n"
+        "transformation slips from his grasp.",
+
+        "A moment later, Goku and Vegeta burst free with everyone they rescued.\n"
+        "They set them down at a safe distance and land beside you.",
+
+        "The three of you stand and watch. What is left of Buu shrinks, folds in on\n"
+        "itself and takes a new shape: small, silent and grinning.\n"
+        "Vegeta: That's the original.",
+
+        "Kid Buu raises one hand, and a ball of light falls toward the planet.\n"
+        "Goku: Gohan! The others! Where are they?\n"
+        "Vegeta: There's no time, Kakarot!",
+
+        "Goku puts two fingers to his forehead. Kid Buu's ki floods everything, and\n"
+        "he cannot lock on to anyone.\n"
+        "Kibito Kai: Take my hand, all of you! Now!\n"
+        "Goku: ...I couldn't find them.",
+
+        "The world turns white. When you open your eyes, you are on the World of\n"
+        "the Kais."
+    });
+    fullHeal(player);
+    cout << "\n============ END OF CHAPTER 4 ============\n";
+    return true;
+}
+
+// builds Goku or Vegeta for Chapter 5
+static Player* makeAlly(const string& name, int health, const vector<string>& moves,
+                        const string& superMove) {
+    Player* ally = new Player(name);
+    ally->maxHealth = ally->health = health;
+    ally->maxKi = ally->ki = 150;
+    ally->powerLevel = 40000;
+    ally->inventory.clear();
+    ally->equippedMoves = moves;
+    ally->superMove = superMove;
+    return ally;
+}
+
+// runs one phase; returns false if Stardust Breaker ended the story
+static bool kidBuuPhase(Player& player, vector<Player*> team, FightRules& rules) {
+    rules.anyFormMove = "Stardust Breaker";
+    tagBattle(team, "Kid Buu", rules);
+
+    if (rules.secretUsed) {
+        player.defeatedBuuEarly = true;
+        showPages({
+            "The light swallows Kid Buu, and this time nothing grows back.",
+            "Vegeta: You had that the whole time? ...Well done, " + player.name + "."
+        });
+        cout << "\n============ SECRET ENDING ============\n";
+        return false;
+    }
+    return true;
+}
+
+static bool kidBuuFights(Player& player, Player& goku, Player& vegeta) {
+    showPages({
+        "The quiet of the World of the Kais does not last. Kid Buu appears out of\n"
+        "thin air, tilts his head and laughs.",
+        "Vegeta: One at a time, Kakarot. You go first. Don't take all the fun."
+    });
+
+    FightRules gokuFirst;
+    gokuFirst.startForm = "Super Saiyan 2";
+    gokuFirst.noCharge = true;
+    gokuFirst.kiDrain = 5;
+    gokuFirst.endWhenKiLow = true;
+    if (!kidBuuPhase(player, {&goku}, gokuFirst)) return false;
+
+    showPages({"Goku: I'm running on empty. You're up, Vegeta!",
+               "Vegeta: Watch closely. This is how it's done."});
+
+    FightRules vegetaAlone;
+    vegetaAlone.endBelowHalf = true;
+    if (!kidBuuPhase(player, {&vegeta}, vegetaAlone)) return false;
+
+    showPages({player.name + ": You don't have to do this alone.\n"
+               "Vegeta: Hmph. Keep up, then."});
+
+    FightRules together;
+    if (!kidBuuPhase(player, {&player, &vegeta}, together)) return false;
+
+    showPages({"Goku: My turn. Get some rest, you two."});
+    goku.health = goku.maxHealth;
+    goku.ki = goku.maxKi;
+
+    FightRules gokuAgain;
+    gokuAgain.startForm = "Super Saiyan 2";
+    gokuAgain.surviveRounds = 3;
+    if (!kidBuuPhase(player, {&goku}, gokuAgain)) return false;
+
+    showPages({
+        "Goku's golden hair flickers. He drops to one knee, and his breath comes in\n"
+        "ragged gasps.\n"
+        "Goku: Guys... I need a minute.",
+
+        "Vegeta: A minute? He'll destroy us in seconds, Kakarot!\n"
+        "Goku: I know. But if I keep going now, I've got nothing left to finish him.",
+
+        "Vegeta: ...Tch. One minute. Not a second more.\n"
+        + player.name + ": We can barely stand.\n"
+        "Vegeta: Then barely stand in his way.",
+
+        "Goku: I'm counting on you two. I always have."
+    });
+    player.health = player.maxHealth / 2;
+    player.ki = player.maxKi;
+    vegeta.health = vegeta.maxHealth / 2;
+    vegeta.ki = vegeta.maxKi;
+
+    FightRules lastPush;
+    if (!kidBuuPhase(player, {&player, &vegeta}, lastPush)) return false;
+
+    showPages({
+        "Kid Buu raises his foot over you. A small rock bounces off the back of his head.",
+        "Mr. Satan: Hey! Pick on someone your own size! ...Or a little bigger than me!",
+        "Kid Buu lunges at him, then jerks to a stop. His body bulges, and a round\n"
+        "pink figure tumbles out of him.\n"
+        "Good Buu: You no hurt Satan!",
+        "Good Buu throws himself at Kid Buu, taking your place in the fight."
+    });
+    return true;
+}
+
+static void chapterFive(Player& player) {
+    Player* goku = makeAlly("Goku", 250,
+        {"Meteor Impact", "Instant Transmission Crush", "Instant Transmission", "Dragon Combo"},
+        "True Kamehameha");
+    goku->transformation = "Super Saiyan 3";
+    Player* vegeta = makeAlly("Vegeta", 230,
+        {"Infinity Break", "Hellzone Grenade", "Vegeta's Big Bang Attack", "Ki Blitz"},
+        "Vegeta's Final Flash");
+    vegeta->transformation = "Super Saiyan 2";
+
+    fullHeal(player);
+    if (kidBuuFights(player, *goku, *vegeta)) {
+        cout << "\nThe Super Spirit Bomb is coming soon.\n";
+    }
+
+    delete goku;
+    delete vegeta;
 }
 
 static void playFromChapterTwo(Player& player) {
@@ -579,7 +762,9 @@ static void playFromChapterTwo(Player& player) {
     } else {
         if (!gokuPath(player)) return;
     }
-    chapterThree(player);
+    if (!chapterThree(player)) return;
+    if (!chapterFour(player)) return;
+    chapterFive(player);
 }
 
 void battleSection(Player& player) {
@@ -660,7 +845,7 @@ bool runTestMode(Player& player) {
         return false;
     }
 
-    int chapter = askChoice("TEST MODE: start at which chapter?", {"Chapter 1", "Chapter 2", "Chapter 3"});
+    int chapter = askChoice("TEST MODE: start at which chapter?", {"Chapter 1", "Chapter 2", "Chapter 3", "Chapter 4", "Chapter 5"});
     if (chapter > 1) {
         int path = askChoice("Which path?", {"Goku", "Gohan"});
         player.storyPath = (path == 1) ? "Goku" : "Gohan";
@@ -673,8 +858,12 @@ bool runTestMode(Player& player) {
         battleSection(player);
     } else if (chapter == 2) {
         playFromChapterTwo(player);
+    } else if (chapter == 3) {
+        if (chapterThree(player) && chapterFour(player)) chapterFive(player);
+    } else if (chapter == 4) {
+        if (chapterFour(player)) chapterFive(player);
     } else {
-        chapterThree(player);
+        chapterFive(player);
     }
     return true;
 }

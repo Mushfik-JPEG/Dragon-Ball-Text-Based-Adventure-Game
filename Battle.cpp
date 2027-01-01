@@ -12,7 +12,7 @@ using namespace std;
 const int SUPER_UNLOCK_TURN = 3;
 const int SUPER_COOLDOWN = 3;    // turns a Super Move is locked after use
 const int MOVE_COOLDOWN = 1;     // turns a regular move is locked after use
-const int CHARGE_AMOUNT = 30;
+const int CHARGE_AMOUNT = 50;
 const int COUNTER_DAMAGE = 20;
 const int WIN_POWER_REWARD = 500;
 
@@ -31,6 +31,7 @@ struct BattleState {
     map<string, int> readyTurn;    // the turn each used move is available again
     int lastDefense;               // 1 Dodge, 2 Block, 3 Counter, 0 none
     bool trueFirstHint;
+    bool noCharge;
 };
 
 static int readChoice(int low, int high) {
@@ -257,13 +258,17 @@ static bool itemTurn(Player& player) {
 static void playerTurn(Player& player, Enemy& enemy, BattleState& state) {
     bool turnUsed = false;
     while (!turnUsed) {
-        cout << "\n1. Attack\n2. Transform\n3. Charge Ki\n4. Item\n";
+        cout << "\n1. Attack\n2. Transform\n"
+             << (state.noCharge ? "3. Catch your breath\n" : "3. Charge Ki\n") << "4. Item\n";
         int choice = readChoice(1, 4);
 
         if (choice == 1) {
             turnUsed = attackTurn(player, enemy, state);
         } else if (choice == 2) {
             turnUsed = transformTurn(player, state);
+        } else if (choice == 3 && state.noCharge) {
+            cout << "\n" << player.name << " catches a breath.\n";
+            turnUsed = true;
         } else if (choice == 3) {
             player.ki += CHARGE_AMOUNT;
             if (player.ki > player.maxKi) player.ki = player.maxKi;
@@ -390,7 +395,7 @@ bool battle(Player& player, const string& enemyName, FightRules& rules) {
     rules.secretUsed = false;
 
     BattleState state = {1, "Base", false, false, false, false, "",
-                         rules.boostedMove, rules.boostedForm, rules.boostMultiplier, {}, 0, rules.trueFirstHint};
+                         rules.boostedMove, rules.boostedForm, rules.boostMultiplier, {}, 0, rules.trueFirstHint, false};
     bool won = false;
     // the enemy cannot fall up to and including this turn
     int enemyStandsUntil = rules.scriptedLoss ? rules.surviveRounds : rules.surviveRounds - 1;
@@ -485,4 +490,82 @@ bool battle(Player& player, const string& enemyName, FightRules& rules) {
 
     delete enemy;
     return won;
+}
+
+void tagBattle(vector<Player*>& team, const string& enemyName, FightRules& rules) {
+    Enemy* enemy = createEnemy(enemyName);
+    if (enemy == nullptr) {
+        cout << "No enemy named " << enemyName << ".\n";
+        return;
+    }
+    rules.secretUsed = false;
+
+    // every fighter keeps their own turn count, form and cooldowns
+    vector<BattleState> states;
+    for (size_t i = 0; i < team.size(); i++) {
+        string form = rules.startForm.empty() ? "Base" : rules.startForm;
+        BattleState state = {1, form, false, false, false, false, "",
+                             "", "", 1, {}, 0, false, rules.noCharge};
+        states.push_back(state);
+    }
+
+    size_t current = 0;
+    int turnsTaken = 0;
+
+    while (true) {
+        // skip anyone who is already down
+        size_t checked = 0;
+        while (checked < team.size() && team[current]->health <= 0) {
+            current = (current + 1) % team.size();
+            checked++;
+        }
+        if (checked == team.size()) break;
+
+        Player& fighter = *team[current];
+        BattleState& state = states[current];
+
+        cout << "\n>>> " << fighter.name << "'s turn <<<";
+        showBattleStatus(fighter, *enemy, state);
+        state.lastMove = "";
+        playerTurn(fighter, *enemy, state);
+
+        if (secretTriggered(rules, state)) {
+            rules.secretUsed = true;
+            break;
+        }
+        if (!enemy->isDefeated()) {
+            enemyTurn(fighter, *enemy, state);
+        }
+        if (enemy->isDefeated()) {
+            enemy->healFull();
+            cout << enemy->getName() << " regenerates from nothing!\n";
+        }
+
+        // effects only cover one enemy attack
+        state.guaranteedDodge = false;
+        state.doubleGuess = false;
+        state.barrier = false;
+        state.enemyStunned = false;
+
+        fighter.ki -= rules.kiDrain;
+        if (state.form == "Super Saiyan 3") fighter.ki -= 10;
+        if (fighter.ki < 0) fighter.ki = 0;
+        if (state.form == "Super Saiyan 3" && fighter.ki == 0) {
+            state.form = "Super Saiyan 2";
+        }
+
+        state.turn++;
+        turnsTaken++;
+
+        if (fighter.health <= 0) {
+            cout << "\n" << fighter.name << " is knocked down!\n";
+        }
+        if (rules.surviveRounds > 0 && turnsTaken >= rules.surviveRounds) break;
+        if (rules.endWhenKiLow && fighter.ki < 10) break;
+        if (rules.endBelowHalf && fighter.health < fighter.maxHealth / 2) break;
+
+        current = (current + 1) % team.size();
+    }
+
+    delete enemy;
 }

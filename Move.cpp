@@ -63,6 +63,21 @@ static vector<Move> buildMoveList() {
     moves.push_back(Move("Full Power Kamehameha", 80, 45, KI_ATTACK, NO_EFFECT, "A Kamehameha that combines a regular and a Super Kamehameha."));
     moves.push_back(Move("Stardust Breaker", 100, 85, KI_ATTACK, EVIL_BANE, "A prismatic ball of rainbow light."));
 
+    // Vegito Moves
+    moves.push_back(Move("Final Kamehameha", 100, 50, KI_ATTACK, NO_EFFECT, "A Kamehameha infused with both Goku and Vegeta's ki."));
+    moves.push_back(Move("Vegito's Big Bang Attack", 60, 30, KI_ATTACK, NO_EFFECT, "A combined Big Bang Attack with devastating power."));
+    moves.push_back(Move("Banshee Blast", 40, 20, KI_ATTACK, NO_EFFECT, "A barrage of ki blasts."));
+    moves.push_back(Move("Spirit Sword", 50, 25, PHYSICAL, NO_EFFECT, "A sword of pure ki that strikes with both Goku and Vegeta's power."));
+
+    // Goku & Vegeta's Unqiue Moves
+    moves.push_back(Move("True Kamehameha", 80, 50, KI_ATTACK, NO_EFFECT, "A powerful Super Saiyan 3 Kamehameha."));
+    moves.push_back(Move("Meteor Impact", 30, 15, PHYSICAL, NO_EFFECT, "Goku's rush attack."));
+    moves.push_back(Move("Instant Transmission Crush", 40, 20, PHYSICAL, NO_EFFECT, "A quick teleporting combo."));
+    moves.push_back(Move("Infinity Break", 35, 20, PHYSICAL, NO_EFFECT, "Vegeta's rush attack."));
+    moves.push_back(Move("Hellzone Grenade", 50, 25, KI_ATTACK, NO_EFFECT, "A barrage of ki blasts that end in an explosion."));
+    moves.push_back(Move("Vegeta's Final Flash", 70, 40, KI_ATTACK, NO_EFFECT, "Vegeta's mastered version of the Final Flash."));
+    moves.push_back(Move("Vegeta's Big Bang Attack", 60, 30, KI_ATTACK, NO_EFFECT, "Vegeta's mastered version of the Big Bang Attack."));
+
     return moves;
 }
 
